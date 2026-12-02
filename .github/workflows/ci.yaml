@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "Dockerfile"      # helm/ 변경에는 반응하지 않아 무한 루프를 막습니다
+
+permissions:
+  contents: write         # values.yaml 커밋용
+  packages: write         # GHCR push용
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}   # ghcr.io/heeya0706/python-time-api
+
+jobs:
+  build-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set tag
+        run: echo "TAG=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # 자동 제공 토큰이라 PAT가 필요 없습니다
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.TAG }}
+
+      - name: Update Helm values
+        run: |
+          sed -i "s/^  tag: .*/  tag: \"${TAG}\"/" helm/python-time-api/values.yaml
+          git config user.name  "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add helm/python-time-api/values.yaml
+          git commit -m "chore: update image tag to ${TAG} [skip ci]"
+          git push

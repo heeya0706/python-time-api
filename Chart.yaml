@@ -1,0 +1,7 @@
+apiVersion: v2
+name: python-time-api
+description: Python Time API for APISIX 
+type: application
+
+version: 0.1.0
+appVersion: "1.0.2"
