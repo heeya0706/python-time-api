@@ -2,7 +2,7 @@ replicaCount: 3
 
 image:
   repository: docker.io/heeya0706/python-time-api
-  tag: "1.0.2"
+  tag: "1.0.1"
   pullPolicy: IfNotPresent
 
 imagePullSecrets:
