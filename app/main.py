@@ -17,7 +17,7 @@ def root():
     return {
         "application": "python-time-api",
         "version": "1.0.2",
-        "message": "Python Time API is running"
+        "message": "Python Time API is running - ArgoCD version"
     }
 
 
